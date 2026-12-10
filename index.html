@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Amouromètre 💘</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Georgia', serif;
+    min-height: 100vh;
+    background: linear-gradient(135deg, #ffe0ec, #ffd6f5, #ffe9d6);
+    padding: 20px 10px;
+  }
+  .app {
+    background: rgba(255,255,255,0.92);
+    max-width: 480px;
+    margin: 0 auto;
+    padding: 30px 25px;
+    border-radius: 20px;
+    box-shadow: 0 10px 40px rgba(255,105,180,0.3);
+  }
+  h1 { color: #e91e63; text-align: center; margin-bottom: 15px; }
+  nav { display: flex; gap: 5px; margin-bottom: 20px; flex-wrap: wrap; }
+  nav button {
+    flex: 1; min-width: 80px;
+    padding: 8px 4px; font-size: 13px;
+    background: #fce4ec; color: #c2185b;
+    border: none; border-radius: 8px; cursor: pointer; font-family: inherit;
+  }
+  nav button.actif { background: #e91e63; color: white; }
+  section { display: none; }
+  section.visible { display: block; }
+  input {
+    display: block; width: 100%;
+    padding: 12px; margin: 8px 0;
+    border: 2px solid #f8bbd0; border-radius: 10px;
+    font-size: 16px; text-align: center; font-family: inherit;
+  }
+  input:focus { outline: none; border-color: #e91e63; }
+  .btn {
+    margin-top: 12px; padding: 12px 25px; width: 100%;
+    background: #e91e63; color: white;
+    border: none; border-radius: 10px;
+    font-size: 17px; cursor: pointer; font-family: inherit;
+  }
+  .btn:hover { background: #c2185b; }
+  .btn:disabled { background: #f8bbd0; cursor: wait; }
+  #score { font-size: 48px; color: #e91e63; font-weight: bold; text-align: center; }
+  .resultat-box { text-align: center; margin-top: 15px; }
+  .coeur { font-size: 30px; }
+  #message, #messageAmi, #versus, #erreur { color: #555; margin-top: 8px; font-style: italic; text-align: center; }
+  #erreur { color: #c62828; }
+  #versus { font-size: 22px; font-weight: bold; color: #9c27b0; font-style: normal; }
+  .btn-partager {
+    margin-top: 12px; padding: 10px; width: 100%;
+    background: #2196f3; color: white; border: none;
+    border-radius: 10px; font-size: 15px; cursor: pointer; font-family: inherit;
+  }
+  .btn-partager:hover { background: #1976d2; }
+  ul.liste { list-style: none; margin-top: 10px; }
+  ul.liste li {
+    display: flex; justify-content: space-between;
+    padding: 8px 12px; margin: 5px 0;
+    background: #fce4ec; border-radius: 8px; font-size: 15px;
+  }
+  .medaille { margin-right: 6px; }
+  .vide { text-align: center; color: #999; font-style: italic; margin-top: 15px; }
+  .sous-titre { text-align: center; color: #777; font-size: 14px; margin-bottom: 10px; }
+  #btnEffacerHistorique {
+    margin-top: 10px; width: 100%; padding: 8px;
+    background: none; border: 1px solid #e91e63; color: #e91e63;
+    border-radius: 8px; cursor: pointer; font-size: 13px; font-family: inherit;
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <h1>💘 Amouromètre 💘</h1>
+
+  <nav>
+    <button data-cible="solo" class="actif">Solo</button>
+    <button data-cible="ami">Mode ami</button>
+    <button data-cible="classement">🏆 Top</button>
+    <button data-cible="historique">📜 Historique</button>
+  </nav>
+
+  <!-- ===== MODE SOLO ===== -->
+  <section id="solo" class="visible">
+    <form id="form">
+      <input type="text" id="prenom1" placeholder="Ton prénom" maxlength="50" required>
+      <input type="text" id="prenom2" placeholder="Son prénom" maxlength="50" required>
+      <button type="submit" class="btn" id="btnSolo">Tester la compatibilité !</button>
+    </form>
+    <div id="resultat" hidden>
+      <div class="resultat-box">
+        <div class="coeur">❤️</div>
+        <div id="score"></div>
+        <p id="message"></p>
+      </div>
+      <button class="btn-partager" onclick="partager(resultatActuel.p1, resultatActuel.p2, resultatActuel.score)">📤 Partager le résultat</button>
+    </div>
+    <p id="erreur" hidden></p>
+  </section>
+
+  <!-- ===== MODE AMI (DUEL) ===== -->
+  <section id="ami">
+    <p class="sous-titre">Duel : chacun son couple, le meilleur score gagne !</p>
+    <form id="formAmi">
+      <input type="text" id="joueur1Nom" placeholder="Prénom du joueur 1" maxlength="50" required>
+      <input type="text" id="joueur1P1" placeholder="Couple du joueur 1 : prénom A" maxlength="50" required>
+      <input type="text" id="joueur1P2" placeholder="Couple du joueur 1 : prénom B" maxlength="50" required>
+      <input type="text" id="joueur2Nom" placeholder="Prénom du joueur 2" maxlength="50" required>
+      <input type="text" id="joueur2P1" placeholder="Couple du joueur 2 : prénom A" maxlength="50" required>
+      <input type="text" id="joueur2P2" placeholder="Couple du joueur 2 : prénom B" maxlength="50" required>
+      <button type="submit" class="btn" id="btnDuel">Lancer le duel ! ⚔️</button>
+    </form><div id="resultatAmi" hidden>
+      <div class="resultat-box">
+        <div id="versus"></div>
+        <div class="coeur">⚔️❤️</div>
+        <p id="messageAmi"></p>
+      </div>
+      <button class="btn-partager" onclick="partagerDuel()">📤 Partager le duel</button>
+    </div>
+    <p id="erreurDuel" hidden></p>
+  </section>
+
+  <!-- ===== CLASSEMENT ===== -->
+  <section id="classement">
+    <p class="sous-titre">Top 10 des couples — classement mondial 💜</p>
+    <ul class="liste" id="listeClassement"></ul>
+    <p class="vide" id="classementVide" hidden>Aucun couple testé pour l'instant. Lance un test !</p>
+  </section>
+
+  <!-- ===== HISTORIQUE ===== -->
+  <section id="historique">
+    <p class="sous-titre">Tous les tests effectués sur cet appareil</p>
+    <ul class="liste" id="listeHistorique"></ul>
+    <p class="vide" id="historiqueVide" hidden>Aucun historique pour l'instant.</p>
+    <button id="btnEffacerHistorique" onclick="effacerHistorique()">🗑️ Effacer l'historique</button>
+  </section>
+</div>
+
+<script>
+// ---------- Configuration ----------
+const SUPABASE_URL = 'https://bjkiaszpylkmwkubwjas.supabase.co';
+const SUPABASE_CLE = 'sb_publishable__tJ3F_402gZwet0UB_68QA_usoSZAF4';
+
+// ---------- Messages ----------
+function message(score) {
+  if (score >= 95) return "C'est écrit dans les étoiles. Réservez la salle des fêtes ! 💍✨";
+  if (score >= 90) return "Mariage à l'église, liaison par la poste ! 💍";
+  if (score >= 80) return "Ça claquette fort ! Ne laissez personne entre vous deux. 💃";
+  if (score >= 70) return "Ça sent très bon, foncez ! 🔥";
+  if (score >= 55) return "Potentiel sérieux, un peu d'effort et c'est bon 😊";
+  if (score >= 45) return "C'est mitigé… mais les opposés s'attirent, non ? 🤔";
+  return "C'est compliqué… mais l'amour est aveugle ! 🙈";
+}
+
+// ---------- Score (déterministe, calculé localement) ----------
+function scoreDu(p1, p2) {
+  const combo = p1.trim().toLowerCase() + '|' + p2.trim().toLowerCase();
+  let hash = 0;
+  for (let i = 0; i < combo.length; i++) {
+    hash = (hash * 31 + combo.charCodeAt(i)) % 1000;
+  }
+  return 40 + (hash % 61); // 40 à 100 %
+}
+
+// ---------- Envoi du couple vers Supabase ----------
+async function envoyerAuTop(p1, p2, score) {
+  try {
+    const reponse = await fetch(SUPABASE_URL + '/rest/v1/couples', {
+      method: 'POST',
+      headers: {
+        apikey: SUPABASE_CLE,
+        Authorization: 'Bearer ' + SUPABASE_CLE,
+        'Content-Type': 'application/json',
+        Prefer: 'return=minimal'
+      },
+      body: JSON.stringify({ prenom1: p1, prenom2: p2, score: score })
+    });
+    if (!reponse.ok) console.error('Erreur insertion :', reponse.status);
+  } catch (err) {
+    console.error('Erreur réseau insertion :', err);
+  }
+}
+
+// ---------- Stockage local (historique uniquement) ----------
+function chargerCles(cle) {
+  try { return JSON.parse(localStorage.getItem(cle)) || []; } catch { return []; }
+}
+function enregistrer(cle, tableau) {
+  localStorage.setItem(cle, JSON.stringify(tableau.slice(0, 100)));
+}
+function ajouterHistorique(p1, p2, score, mode) {
+  const historique = chargerCles('amouro_historique');
+  historique.unshift({ p1, p2, score, mode, date: new Date().toISOString() });
+  enregistrer('amouro_historique', historique);
+}
+
+// ---------- Mode solo ----------
+let resultatActuel = null;
+document.getElementById('form').addEventListener('submit', function(e) {
+  e.preventDefault();
+  const p1 = document.getElementById('prenom1').value.trim();
+  const p2 = document.getElementById('prenom2').value.trim();
+  if (!p1 || !p2) return;
+
+  const score = scoreDu(p1, p2);
+  resultatActuel = { p1, p2, score };
+
+  document.getElementById('score').textContent = score + ' %';
+  document.getElementById('message').textContent = message(score);
+  document.getElementById('resultat').hidden = false;
+  document.getElementById('erreur').hidden = true;
+
+  ajouterHistorique(p1, p2, score, 'solo');
+  envoyerAuTop(p1, p2, score);
+  rafraichirListes();
+});
+
+// ---------- Mode ami (duel) ----------
+let duelActuel = null;
+document.getElementById('formAmi').addEventListener('submit', function(e) {
+  e.preventDefault();
+  const j1 = document.getElementById('joueur1Nom').value.trim() || 'Joueur 1';
+  const j2 = document.getElementById('joueur2Nom').value.trim() || 'Joueur 2';
+  const c1 = [document.getElementById('joueur1P1').value.trim(), document.getElementById('joueur1P2').value.trim()];
+  const c2 = [document.getElementById('joueur2P1').value.trim(), document.getElementById('joueur2P2').value.trim()];
+  if (c1.some(v => !v) || c2.some(v => !v)) return;
+
+  const s1 = scoreDu(c1[0], c1[1]);
+  const s2 = scoreDu(c2[0], c2[1]);
+  duelActuel = { j1, j2, c1, c2, s1, s2 };
+
+  const gagnant = s1 === s2 ? null : (s1 > s2 ? j1 : j2);
+  document.getElementById('versus').textContent =
+    j1 + ' : ' + s1 + ' %  ⚔️  ' + j2 + ' : ' + s2 + ' %';
+  document.getElementById('messageAmi').textContent = gagnant
+    ? gagnant + ' gagne le duel ! ' + message(Math.max(s1, s2))
+    : 'Match nul parfait ! Même destin, même score 😄';
+  document.getElementById('resultatAmi').hidden = false;
+  document.getElementById('erreurDuel').hidden = true;
+
+  ajouterHistorique(c1[0], c1[1], s1, 'duel');
+  ajouterHistorique(c2[0], c2[1], s2, 'duel');
+  envoyerAuTop(c1[0], c1[1], s1);
+  envoyerAuTop(c2[0], c2[1], s2);
+  rafraichirListes();
+});
+
+// ---------- Partage ----------
+function partager(p1, p2, score) {
+  const texte = p1 + ' + ' + p2 + ' : ' + score + ' % de compatibilité ! ' + message(score) + '\n— Testé sur l\'Amouromètre 💘';
+  if (navigator.share) {
+    navigator.share({ title: 'Amouromètre', text: texte }).catch(() => {});
+  } else {
+    navigator.clipboard.writeText(texte).then(() => alert('Résultat copié ! Colle-le où tu veux 📋'));
+  }
+}
+function partagerDuel() {
+  const d = duelActuel;
+  const texte = '⚔️ DUEL sur l\'Amouromètre ⚔️\n' + d.j1 + ' (' + d.c1[0] + ' + ' + d.c1[1] + ') : ' + d.s1 + ' %\n' +
+    d.j2 + ' (' + d.c2[0] + ' + ' + d.c2[1] + ') : ' + d.s2 + ' %';
+  if (navigator.share) {
+    navigator.share({ title: 'Amouromètre', text: texte }).catch(() => {});
+  } else {
+    navigator.clipboard.writeText(texte).then(() => alert('Duel copié ! 📋'));
+  }
+}
+
+// ---------- Affichage classement / historique ----------
+async function rafraichirListes() {
+  // Historique local
+  const historique = chargerCles('amouro_historique');
+  const liHisto = document.getElementById('listeHistorique');
+  liHisto.innerHTML = '';
+  historique.forEach(h => {
+    const d = new Date(h.date);
+    const li = document.createElement('li');
+    li.innerHTML = '<span>' + echapper(h.p1) + ' + ' + echapper(h.p2) +
+      ' <em>(' + (h.mode === 'duel' ? 'duel' : 'solo') + ', ' +
+      d.toLocaleDateString('fr-FR') + ' ' + d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) + ')</em></span>' +
+      '<strong>' + h.score + ' %</strong>';
+    liHisto.appendChild(li);
+  });
+  document.getElementById('historiqueVide').hidden = historique.length > 0;
+
+  // Classement mondial
+  try {
+    const reponse = await fetch(
+      SUPABASE_URL + '/rest/v1/couples?select=prenom1,prenom2,score,created_at&order=score.desc,created_at.desc&limit=10',
+      { headers: { apikey: SUPABASE_CLE, Authorization: 'Bearer ' + SUPABASE_CLE } }
+    );
+    const top = await reponse.json();
+    const liClassement = document.getElementById('listeClassement');
+    liClassement.innerHTML = '';
+    const medailles = ['🥇', '🥈', '🥉'];
+    top.forEach((c, i) => {
+      const li = document.createElement('li');
+      li.innerHTML = '<span><span class="medaille">' + (medailles[i] || (i + 1) + '.') + '</span>' +
+        echapper(c.prenom1) + ' + ' + echapper(c.prenom2) + '</span><strong>' + c.score + ' %</strong>';
+      liClassement.appendChild(li);
+    });
+    document.getElementById('classementVide').hidden = top.length > 0;
+  } catch (err) {
+    console.error('Erreur chargement du top :', err);
+  }
+}
+
+function echapper(s) {
+  const d = document.createElement('div');
+  d.textContent = s;
+  return d.innerHTML;
+}
+
+function effacerHistorique() {
+  if (confirm('Effacer tout l\'historique de cet appareil ?')) {
+    localStorage.removeItem('amouro_historique');
+    rafraichirListes();
+  }
+}
+
+// ---------- Navigation par onglets ----------
+document.querySelectorAll('nav button').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('nav button').forEach(b => b.classList.remove('actif'));
+    btn.classList.add('actif');
+    document.querySelectorAll('section').forEach(s => s.classList.remove('visible'));
+    document.getElementById(btn.dataset.cible).classList.add('visible');
+  });
+});
+
+rafraichirListes();
+</script>
+</body>
+</html>
